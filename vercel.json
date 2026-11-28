@@ -1,23 +1,8 @@
 {
-  "version": 2,
-  "builds": [
+  "rewrites": [
     {
-      "src": "python-ml/api.py",
-      "use": "@vercel/python"
-    },
-    {
-      "src": "python-ml/static/**",
-      "use": "@vercel/static"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/static/(.*)",
-      "dest": "python-ml/static/$1"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "python-ml/api.py"
+      "source": "/(.*)",
+      "destination": "/api/index.py"
     }
   ]
 }

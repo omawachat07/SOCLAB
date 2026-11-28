@@ -8,7 +8,7 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.preprocessing import StandardScaler
 from feature_engineering import FeatureExtractor
 
-MODEL_DIR = os.getenv("ML_MODEL_DIR", "./models")
+MODEL_DIR = os.getenv("ML_MODEL_DIR", "/tmp/models" if os.getenv("VERCEL") else os.path.join(os.path.dirname(__file__), "models"))
 
 class MLTrainer:
     """
