@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "python-ml/api.py",
+      "use": "@vercel/python"
+    },
+    {
+      "src": "python-ml/static/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/static/(.*)",
+      "dest": "python-ml/static/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "python-ml/api.py"
+    }
+  ]
+}
