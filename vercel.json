@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/(health|predict|train|model|features|results|docs|openapi.json)",
       "destination": "/api/index.py"
     }
   ]
