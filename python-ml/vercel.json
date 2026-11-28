@@ -2,7 +2,11 @@
   "rewrites": [
     {
       "source": "/(health|predict|train|model|features|results|docs|openapi.json)",
-      "destination": "/api/index.py"
+      "destination": "/api.py"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/static/index.html"
     }
   ]
 }
