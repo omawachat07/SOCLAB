@@ -1,0 +1,50 @@
+<form theme="dark">
+  <label>Zeek Network Security Monitoring Dashboard</label>
+  <description>Protocol Traffic Analysis: HTTP, DNS, SSL/TLS, SMB &amp; Connection Metadata</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <single>
+        <title>DNS Queries Logged</title>
+        <search>
+          <query>index=nids_zeek sourcetype="zeek:json" query="*" | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>HTTP Requests Logged</title>
+        <search>
+          <query>index=nids_zeek sourcetype="zeek:json" method="*" | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <table>
+        <title>Top Query Domains &amp; Response Codes</title>
+        <search>
+          <query>index=nids_zeek sourcetype="zeek:json" query="*" | stats count by query, rcode_name | sort - count | head 15</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

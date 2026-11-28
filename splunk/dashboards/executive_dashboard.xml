@@ -1,0 +1,86 @@
+<form theme="dark">
+  <label>Executive Security Summary Dashboard</label>
+  <description>High-Level Enterprise Risk Metrics & Operational Health Overview</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-7d@d</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <single>
+        <title>Overall Security Posture Score</title>
+        <search>
+          <query>index=risk | eval score=100-avg(risk_score) | stats avg(score) as posture | eval posture=round(posture, 1)</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0xd13b3b","0xf8be34","0x53a051"]</option>
+        <option name="rangeValues">[50,80]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+
+    <panel>
+      <single>
+        <title>Mean Time To Detect (MTTD)</title>
+        <search>
+          <query>index=risk | eval mttd_min=round((_time - _indextime)/60, 2) | stats avg(mttd_min) as avg_mttd | eval avg_mttd=round(avg_mttd, 1)." min"</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">none</option>
+      </single>
+    </panel>
+
+    <panel>
+      <single>
+        <title>Total Threats Mitigated</title>
+        <search>
+          <query>index=risk status="resolved" OR status="closed" | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x53a051","0x53a051"]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <chart>
+        <title>Threat Categories Distribution</title>
+        <search>
+          <query>index=risk | stats count by mitre_tactic</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+      </chart>
+    </panel>
+
+    <panel>
+      <chart>
+        <title>Risk Level Breakdown</title>
+        <search>
+          <query>index=risk | stats count by severity</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+      </chart>
+    </panel>
+  </row>
+</form>

@@ -1,0 +1,42 @@
+<form theme="dark">
+  <label>MITRE ATT&amp;CK Matrix Heatmap</label>
+  <description>Threat Mapping &amp; Detection Density Across Tactics and Techniques</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-7d@d</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <chart>
+        <title>MITRE ATT&amp;CK Tactic Density Heatmap</title>
+        <search>
+          <query>index=risk OR index=ml_anomalies | stats count by mitre_tactic, mitre_technique | sort - count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.chart.stackMode">stacked</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <table>
+        <title>Active Detections Mapped to ATT&amp;CK Matrix</title>
+        <search>
+          <query>index=risk | stats count values(mitre_technique_id) as Technique_ID values(severity) as Severities by mitre_tactic, mitre_technique | sort mitre_tactic</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

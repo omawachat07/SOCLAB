@@ -1,0 +1,24 @@
+title: Credential Dumping via LSASS Process Memory Read
+id: 6a7b8c9d-0e1f-2a3b-4c5d-6e7f8a9b0c1d
+status: production
+description: Detects process access to lsass.exe memory for credential extraction
+author: Senior Detection Engineer
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess:
+            - '0x1010'
+            - '0x1410'
+            - '0x1f0fff'
+    condition: selection
+falsepositives:
+    - EDR and Antivirus protection agents
+level: critical
+tags:
+    - attack.credential_access
+    - attack.t1003.001

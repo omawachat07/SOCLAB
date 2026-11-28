@@ -1,0 +1,55 @@
+<form theme="dark">
+  <label>Linux Audit &amp; Syslog Dashboard</label>
+  <description>SSH Logins, Sudo Escalations, Auditd Events &amp; System Telemetry</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <single>
+        <title>SSH Failed Logins</title>
+        <search>
+          <query>index=linux_logs "Failed password" | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x53a051","0xd13b3b"]</option>
+        <option name="rangeValues">[10]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Sudo Command Executions</title>
+        <search>
+          <query>index=linux_logs "COMMAND=" | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <table>
+        <title>SSH Failed Authentication Breakdown by Remote IP</title>
+        <search>
+          <query>index=linux_logs "Failed password" | rex "for (invalid user )?(?<invalid_user>\S+) from (?<src_ip>\S+) port" | stats count by src_ip, invalid_user | sort - count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

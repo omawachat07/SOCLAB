@@ -1,0 +1,31 @@
+<form theme="dark">
+  <label>Interactive Threat Hunting Console</label>
+  <description>Ad-hoc Log Correlation Across Windows, Sysmon, Zeek, Suricata &amp; Linux Telemetry</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+    <input type="text" token="search_entity">
+      <label>User / Host / IP Filter</label>
+      <default>*</default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <table>
+        <title>Correlated Cross-Sensor Events</title>
+        <search>
+          <query>(index=win_logs OR index=sysmon OR index=nids_zeek OR index=nids_suricata OR index=linux_logs) "$search_entity$" | table _time, index, sourcetype, src, dest, user, event_description | sort - _time | head 50</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

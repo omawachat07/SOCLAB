@@ -1,0 +1,24 @@
+title: WMI Remote Process Creation
+id: 8c9d0e1f-2a3b-4c5d-6e7f-8a9b0c1d2e3f
+status: production
+description: Detects process execution spawned by WMI provider host wmiprvse.exe
+author: Senior Detection Engineer
+references:
+    - https://attack.mitre.org/techniques/T1047/
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: '\wmiprvse.exe'
+    filter:
+        Image|endswith:
+            - '\wbem\WmiPrvSE.exe'
+            - '\splwow64.exe'
+    condition: selection and not filter
+falsepositives:
+    - Enterprise WMI management utilities (e.g. SCCM agent)
+level: high
+tags:
+    - attack.execution
+    - attack.t1047

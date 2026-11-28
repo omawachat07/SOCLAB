@@ -1,0 +1,26 @@
+title: Encoded PowerShell Command Execution
+id: 5f1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d
+status: production
+description: Detects base64 encoded PowerShell command execution
+author: Senior Detection Engineer
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains:
+            - ' -e '
+            - ' -enc '
+            - ' -encodedcommand '
+    condition: selection
+falsepositives:
+    - Legitimate administrative management scripts
+level: high
+tags:
+    - attack.execution
+    - attack.t1059.001

@@ -1,0 +1,41 @@
+<form theme="dark">
+  <label>AI Machine Learning Anomaly Detection Dashboard</label>
+  <description>Unsupervised Isolation Forest, Autoencoder &amp; One-Class SVM Anomaly Feed</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <chart>
+        <title>Machine Learning Anomaly Score Distribution</title>
+        <search>
+          <query>index=ml_anomalies | timechart avg(anomaly_score) as avg_score max(anomaly_score) as max_score by model_name</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="charting.chart">line</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <table>
+        <title>Recent High-Confidence ML Anomalies (Score &gt;= 0.70)</title>
+        <search>
+          <query>index=ml_anomalies anomaly_score>=0.7 | table _time, user, host, model_name, anomaly_score, feature_summary | sort - anomaly_score</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

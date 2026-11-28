@@ -1,0 +1,27 @@
+<form theme="dark">
+  <label>Enterprise Risk Scoring Engine Dashboard</label>
+  <description>Risk-Based Alerting (RBA) Aggregation by User &amp; System Entity</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <table>
+        <title>Entities Exceeding Risk Score Threshold (Risk Score &gt;= 75)</title>
+        <search>
+          <query>index=risk | stats sum(risk_score) as cumulative_risk_score values(mitre_technique) as techniques count by user, host | where cumulative_risk_score >= 75 | sort - cumulative_risk_score</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

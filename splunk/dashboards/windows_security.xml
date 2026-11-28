@@ -1,0 +1,90 @@
+<form theme="dark">
+  <label>Windows Security Event Dashboard</label>
+  <description>Active Directory &amp; Windows Authentication Log Analysis (EventIDs 4624, 4625, 4672, 4768, 4769)</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <single>
+        <title>Successful Logons (4624)</title>
+        <search>
+          <query>index=win_logs EventCode=4624 | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Failed Logon Attempts (4625)</title>
+        <search>
+          <query>index=win_logs EventCode=4625 | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x53a051","0xd13b3b"]</option>
+        <option name="rangeValues">[20]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Privileged Rights Assigned (4672)</title>
+        <search>
+          <query>index=win_logs EventCode=4672 | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <chart>
+        <title>Logon Failure Reasons</title>
+        <search>
+          <query>index=win_logs EventCode=4625 | stats count by SubStatus | top 10 SubStatus</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>Authentication Type Breakdown</title>
+        <search>
+          <query>index=win_logs EventCode=4624 | stats count by LogonType</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <table>
+        <title>Recent Failed Logon Events (Potential Brute Force / Password Spray)</title>
+        <search>
+          <query>index=win_logs EventCode=4625 | stats count values(WorkstationName) as source values(SubStatus) as reason by TargetUserName, src_ip | sort - count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

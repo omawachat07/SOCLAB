@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-SOC Control Portal & Security Command Center</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="shield-icon">🛡️</div>
+                <h2>AI-SOC <span>LAB</span></h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#overview" class="nav-item active" data-tab="overview">
+                    <span class="icon">📊</span> Overview
+                </a>
+                <a href="#attack-lab" class="nav-item" data-tab="attack-lab">
+                    <span class="icon">⚔️</span> Attack Simulation
+                </a>
+                <a href="#ml-engine" class="nav-item" data-tab="ml-engine">
+                    <span class="icon">🤖</span> AI Detection Engine
+                </a>
+                <a href="#mitre-matrix" class="nav-item" data-tab="mitre-matrix">
+                    <span class="icon">🎯</span> MITRE ATT&CK
+                </a>
+                <a href="http://localhost:8000" target="_blank" class="nav-item external">
+                    <span class="icon">🔗</span> Splunk Enterprise
+                </a>
+                <a href="/docs" target="_blank" class="nav-item external">
+                    <span class="icon">⚡</span> REST API Docs
+                </a>
+            </nav>
+            <div class="system-status">
+                <div class="status-indicator online"></div>
+                <span>SIEM Stack: ONLINE</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="top-bar">
+                <h1>AI-Augmented Security Operations Center</h1>
+                <div class="header-actions">
+                    <button id="btn-health-check" class="btn btn-secondary">System Health</button>
+                    <button id="btn-retrain" class="btn btn-primary">Retrain ML Models</button>
+                </div>
+            </header>
+
+            <!-- Dashboard Tabs -->
+            <div class="tab-content active" id="tab-overview">
+                <!-- Metrics Bar -->
+                <div class="metrics-grid">
+                    <div class="metric-card glass">
+                        <div class="metric-title">Splunk SIEM Status</div>
+                        <div class="metric-value text-green">Connected</div>
+                        <div class="metric-sub">Port 8000 / HEC 8088</div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-title">ML Anomaly Engine</div>
+                        <div class="metric-value text-blue" id="ml-status-text">Active</div>
+                        <div class="metric-sub">4 Models Loaded</div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-title">NIDS / NSM Sensors</div>
+                        <div class="metric-value text-purple">Suricata & Zeek</div>
+                        <div class="metric-sub">Logging JSON EVE</div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-title">Model Precision</div>
+                        <div class="metric-value text-orange" id="val-precision">94.2%</div>
+                        <div class="metric-sub">F1 Score: 0.93</div>
+                    </div>
+                </div>
+
+                <!-- Live Alert Feed & Anomaly Gauge -->
+                <div class="grid-2col">
+                    <div class="panel glass">
+                        <h3>Real-Time Security Event Evaluator</h3>
+                        <form id="simulator-form" class="sim-form">
+                            <div class="form-group">
+                                <label>User Account</label>
+                                <input type="text" id="sim-user" value="admin_user">
+                            </div>
+                            <div class="form-group">
+                                <label>Command Line Payload</label>
+                                <input type="text" id="sim-cmd" value="powershell.exe -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQ...=">
+                            </div>
+                            <div class="form-group">
+                                <label>Destination IP</label>
+                                <input type="text" id="sim-ip" value="185.220.101.5">
+                            </div>
+                            <div class="form-group">
+                                <label>Destination Port</label>
+                                <input type="number" id="sim-port" value="4444">
+                            </div>
+                            <button type="submit" class="btn btn-accent">Evaluate Event with ML</button>
+                        </form>
+                    </div>
+
+                    <div class="panel glass">
+                        <h3>ML Anomaly Score Gauge</h3>
+                        <div class="score-display">
+                            <div class="gauge-circle" id="gauge-circle">
+                                <span id="anomaly-score-val">0.00</span>
+                            </div>
+                            <div class="score-label" id="anomaly-verdict">Normal Activity</div>
+                        </div>
+                        <div id="model-breakdown" class="model-breakdown"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Attack Simulation -->
+            <div class="tab-content" id="tab-attack-lab">
+                <div class="panel glass">
+                    <h2>Atomic Red Team Attack Launchpad</h2>
+                    <p>Trigger simulated MITRE ATT&CK tactics against endpoint sensors to test SPL & ML detections.</p>
+                    <div class="attack-grid">
+                        <div class="attack-card">
+                            <h4>T1059.001 - Encoded PowerShell</h4>
+                            <p>Executes base64 encoded download cradle string.</p>
+                            <button class="btn btn-danger btn-trigger-attack" data-technique="T1059">Launch T1059</button>
+                        </div>
+                        <div class="attack-card">
+                            <h4>T1003.001 - Credential Dumping</h4>
+                            <p>Simulates LSASS process handle access and Mimikatz.</p>
+                            <button class="btn btn-danger btn-trigger-attack" data-technique="T1003">Launch T1003</button>
+                        </div>
+                        <div class="attack-card">
+                            <h4>T1021.002 - Lateral Movement (SMB)</h4>
+                            <p>Simulates PsExec remote service creation over admin share.</p>
+                            <button class="btn btn-danger btn-trigger-attack" data-technique="T1021">Launch T1021</button>
+                        </div>
+                        <div class="attack-card">
+                            <h4>T1047 - WMI Remote Execution</h4>
+                            <p>Invokes WMI process call via wmiprvse.exe.</p>
+                            <button class="btn btn-danger btn-trigger-attack" data-technique="T1047">Launch T1047</button>
+                        </div>
+                    </div>
+                    <div class="console-box">
+                        <div class="console-header">Attack Execution Console Output</div>
+                        <pre id="attack-console">Waiting for execution trigger...</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: ML Engine -->
+            <div class="tab-content" id="tab-ml-engine">
+                <div class="panel glass">
+                    <h2>Machine Learning Architecture & Feature Engineering</h2>
+                    <div class="feature-tags" id="feature-tags-list"></div>
+                    <div id="architecture-details" style="margin-top:20px;"></div>
+                </div>
+            </div>
+
+            <!-- Tab: MITRE ATT&CK Matrix -->
+            <div class="tab-content" id="tab-mitre-matrix">
+                <div class="panel glass">
+                    <h2>MITRE ATT&CK Matrix Heatmap & Technique Coverage</h2>
+                    <div class="mitre-table-wrapper">
+                        <table class="mitre-table" id="mitre-matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Initial Access</th>
+                                    <th>Execution</th>
+                                    <th>Persistence</th>
+                                    <th>Privilege Escalation</th>
+                                    <th>Credential Access</th>
+                                    <th>Lateral Movement</th>
+                                    <th>Command & Control</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="active-tactic">T1078 Valid Accounts</td>
+                                    <td class="active-tactic">T1059 PowerShell</td>
+                                    <td class="active-tactic">T1547 Registry Run</td>
+                                    <td class="active-tactic">T1134 Token Manip</td>
+                                    <td class="active-tactic">T1003 LSASS Dump</td>
+                                    <td class="active-tactic">T1021 SMB Shares</td>
+                                    <td class="active-tactic">T1071 DNS Tunnel</td>
+                                </tr>
+                                <tr>
+                                    <td class="active-tactic">T1566 Phishing</td>
+                                    <td class="active-tactic">T1047 WMI</td>
+                                    <td class="active-tactic">T1053 Schtask</td>
+                                    <td>-</td>
+                                    <td class="active-tactic">T1558 Kerberoast</td>
+                                    <td class="active-tactic">T1021 RDP Tunnel</td>
+                                    <td class="active-tactic">T1041 Exfiltration</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

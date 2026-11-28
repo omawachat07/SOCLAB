@@ -1,0 +1,181 @@
+version: '3.8'
+
+services:
+  # ============================================================================
+  # Splunk Enterprise Core SIEM Engine
+  # ============================================================================
+  splunk:
+    image: splunk/splunk:9.2.0
+    container_name: ai_soc_splunk
+    hostname: splunk
+    restart: unless-stopped
+    environment:
+      - SPLUNK_START_ARGS=${SPLUNK_START_ARGS}
+      - SPLUNK_PASSWORD=${SPLUNK_PASSWORD}
+      - SPLUNK_LISTEN_PORT=9997
+    ports:
+      - "${SPLUNK_WEB_PORT}:8000"
+      - "${SPLUNK_API_PORT}:8089"
+      - "${SPLUNK_HEC_PORT}:8088"
+      - "${SPLUNK_SYSLOG_PORT}:514/udp"
+      - "${SPLUNK_SYSLOG_PORT}:514/tcp"
+      - "9997:9997"
+    volumes:
+      - splunk-var:/opt/splunk/var
+      - splunk-etc:/opt/splunk/etc
+      - ./splunk/configs/inputs.conf:/opt/splunk/etc/system/local/inputs.conf:ro
+      - ./splunk/configs/props.conf:/opt/splunk/etc/system/local/props.conf:ro
+      - ./splunk/configs/transforms.conf:/opt/splunk/etc/system/local/transforms.conf:ro
+      - ./splunk/configs/indexes.conf:/opt/splunk/etc/system/local/indexes.conf:ro
+      - ./splunk/configs/savedsearches.conf:/opt/splunk/etc/system/local/savedsearches.conf:ro
+      - ./splunk/configs/macros.conf:/opt/splunk/etc/system/local/macros.conf:ro
+      - ./splunk/configs/collections.conf:/opt/splunk/etc/system/local/collections.conf:ro
+      - ./splunk/configs/authentication.conf:/opt/splunk/etc/system/local/authentication.conf:ro
+      - ./splunk/lookups:/opt/splunk/etc/system/lookups
+      - ./splunk/dashboards:/opt/splunk/etc/apps/search/local/data/ui/views:ro
+    networks:
+      - soc_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ============================================================================
+  # Redis Cache & Message Queue for ML Pipeline
+  # ============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: ai_soc_redis
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - soc_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # Python Machine Learning Engine & REST API
+  # ============================================================================
+  python-ml:
+    build:
+      context: ./python-ml
+      dockerfile: Dockerfile
+    container_name: ai_soc_python_ml
+    restart: unless-stopped
+    environment:
+      - ML_API_HOST=${ML_API_HOST}
+      - ML_API_PORT=${ML_API_PORT}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - SPLUNK_HEC_URL=${SPLUNK_HEC_URL}
+      - SPLUNK_HEC_TOKEN=${SPLUNK_HEC_TOKEN}
+      - ISOLATION_FOREST_CONTAMINATION=${ISOLATION_FOREST_CONTAMINATION}
+      - ONE_CLASS_SVM_NU=${ONE_CLASS_SVM_NU}
+      - RANDOM_FOREST_ESTIMATORS=${RANDOM_FOREST_ESTIMATORS}
+      - AUTOENCODER_EPOCHS=${AUTOENCODER_EPOCHS}
+      - AUTOENCODER_BATCH_SIZE=${AUTOENCODER_BATCH_SIZE}
+    ports:
+      - "${ML_API_PORT}:8080"
+    volumes:
+      - ./python-ml/models:/app/models
+      - ml-data:/app/data
+    depends_on:
+      splunk:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - soc_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ============================================================================
+  # Suricata Network Intrusion Detection System (NIDS)
+  # ============================================================================
+  suricata:
+    image: jasonish/suricata:6.0
+    container_name: ai_soc_suricata
+    restart: unless-stopped
+    environment:
+      - SURICATA_OPTIONS=-i eth0
+    volumes:
+      - ./suricata/suricata.yaml:/etc/suricata/suricata.yaml:ro
+      - ./suricata/rules:/var/lib/suricata/rules:ro
+      - suricata-logs:/var/log/suricata
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_NICE
+    networks:
+      - soc_network
+
+  # ============================================================================
+  # Zeek Network Security Monitor (NSM)
+  # ============================================================================
+  zeek:
+    image: zeek/zeek:6.0
+    container_name: ai_soc_zeek
+    restart: unless-stopped
+    command: zeek -i eth0 /usr/local/zeek/share/zeek/site/local.zeek
+    volumes:
+      - ./zeek/local.zeek:/usr/local/zeek/share/zeek/site/local.zeek:ro
+      - zeek-logs:/var/log/zeek
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      - soc_network
+
+  # ============================================================================
+  # Splunk Universal Forwarder for Sensor Log Harvesting
+  # ============================================================================
+  splunk-uf:
+    image: splunk/universalforwarder:9.2.0
+    container_name: ai_soc_splunk_uf
+    restart: unless-stopped
+    environment:
+      - SPLUNK_START_ARGS=${SPLUNK_START_ARGS}
+      - SPLUNK_PASSWORD=${SPLUNK_PASSWORD}
+      - SPLUNK_FORWARD_SERVER=splunk:9997
+    volumes:
+      - suricata-logs:/var/log/suricata:ro
+      - zeek-logs:/var/log/zeek:ro
+      - ./splunk/configs/inputs.conf:/opt/splunk/etc/system/local/inputs.conf:ro
+    depends_on:
+      splunk:
+        condition: service_healthy
+    networks:
+      - soc_network
+
+networks:
+  soc_network:
+    name: ai_soc_network
+    driver: bridge
+
+volumes:
+  splunk-var:
+    name: ai_soc_splunk_var
+  splunk-etc:
+    name: ai_soc_splunk_etc
+  redis-data:
+    name: ai_soc_redis_data
+  ml-data:
+    name: ai_soc_ml_data
+  suricata-logs:
+    name: ai_soc_suricata_logs
+  zeek-logs:
+    name: ai_soc_zeek_logs

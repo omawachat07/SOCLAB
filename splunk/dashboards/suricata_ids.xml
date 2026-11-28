@@ -1,0 +1,56 @@
+<form theme="dark">
+  <label>Suricata NIDS Dashboard</label>
+  <description>Network Intrusion Detections, Exploit Signatures &amp; Malicious Traffic</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <single>
+        <title>Total Suricata Signature Alerts</title>
+        <search>
+          <query>index=nids_suricata event_type=alert | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>High Severity Intrusion Alerts</title>
+        <search>
+          <query>index=nids_suricata event_type=alert severity=1 | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x53a051","0xd13b3b"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <chart>
+        <title>Top Triggered Suricata Signatures</title>
+        <search>
+          <query>index=nids_suricata event_type=alert | stats count by signature | sort - count | head 10</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+      </chart>
+    </panel>
+  </row>
+</form>

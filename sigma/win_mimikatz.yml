@@ -1,0 +1,26 @@
+title: Mimikatz Execution Detection
+id: 7b8c9d0e-1f2a-3b4c-5d6e-7f8a9b0c1d2e
+status: production
+description: Detects execution of Mimikatz binary or invocation of sekurlsa module keywords
+author: Senior Detection Engineer
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\mimikatz.exe'
+    selection_cmd:
+        CommandLine|contains:
+            - 'sekurlsa::logonpasswords'
+            - 'lsadump::sam'
+            - 'lsadump::dcsync'
+            - 'kerberos::golden'
+    condition: selection or selection_cmd
+falsepositives:
+    - Authorized Red Team penetration testing
+level: critical
+tags:
+    - attack.credential_access
+    - attack.t1003.001

@@ -1,0 +1,56 @@
+<Sysmon schemaversion="4.90">
+  <!-- Sysmon Hash Algorithm Configuration -->
+  <HashAlgorithms>MD5,SHA256,IMPHASH</HashAlgorithms>
+  <EventFiltering>
+    <!-- EventID 1: Process Creation -->
+    <RuleGroup name="Process Creation" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="begin with">C:\Windows\Temp</Image>
+        <Image condition="begin with">C:\Users</Image>
+        <OriginalFileName condition="is">cmd.exe</OriginalFileName>
+        <OriginalFileName condition="is">powershell.exe</OriginalFileName>
+        <OriginalFileName condition="is">pwsh.exe</OriginalFileName>
+        <OriginalFileName condition="is">certutil.exe</OriginalFileName>
+        <OriginalFileName condition="is">mshta.exe</OriginalFileName>
+        <OriginalFileName condition="is">regsvr32.exe</OriginalFileName>
+        <OriginalFileName condition="is">bitsadmin.exe</OriginalFileName>
+        <OriginalFileName condition="is">schtasks.exe</OriginalFileName>
+        <OriginalFileName condition="is">psexec.exe</OriginalFileName>
+        <OriginalFileName condition="is">mimikatz.exe</OriginalFileName>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- EventID 3: Network Connection -->
+    <RuleGroup name="Network Connection" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Image condition="is">C:\Windows\System32\cmd.exe</Image>
+        <Image condition="is">C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Image>
+        <Image condition="is">C:\Windows\System32\rundll32.exe</Image>
+        <DestinationPort condition="is">4444</DestinationPort>
+        <DestinationPort condition="is">6667</DestinationPort>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- EventID 10: Process Access (LSASS Memory Dumping) -->
+    <RuleGroup name="LSASS Access" groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <TargetImage condition="is">C:\Windows\System32\lsass.exe</TargetImage>
+      </ProcessAccess>
+    </RuleGroup>
+
+    <!-- EventID 13: Registry Modification (Persistence) -->
+    <RuleGroup name="Registry Persistence" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">CurrentVersion\Run</TargetObject>
+        <TargetObject condition="contains">Services</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+
+    <!-- EventID 17/18: Named Pipe Creation (PsExec) -->
+    <RuleGroup name="Pipe Creation" groupRelation="or">
+      <PipeEvent onmatch="include">
+        <PipeName condition="contains">PSEXESVC</PipeName>
+      </PipeEvent>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

@@ -1,0 +1,65 @@
+<form theme="dark">
+  <label>Sysmon Threat Hunting Dashboard</label>
+  <description>Process Creation, Network Connection, Driver Loading &amp; LSASS Access Analysis</description>
+  
+  <fieldset submitButton="false">
+    <input type="time" token="time_picker">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <single>
+        <title>Process Creations (EventID 1)</title>
+        <search>
+          <query>index=sysmon EventID=1 | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Network Connections (EventID 3)</title>
+        <search>
+          <query>index=sysmon EventID=3 | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>LSASS Access Attempts (EventID 10)</title>
+        <search>
+          <query>index=sysmon EventID=10 TargetImage="*lsass.exe" | stats count</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x53a051","0xd13b3b"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <table>
+        <title>Top Executed Binaries with Command Line Arguments</title>
+        <search>
+          <query>index=sysmon EventID=1 | stats count values(process_commandline) as cmdline by process_name, parent_process_name | sort - count | head 15</query>
+          <earliest>$time_picker.earliest$</earliest>
+          <latest>$time_picker.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

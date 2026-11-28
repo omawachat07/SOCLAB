@@ -1,0 +1,21 @@
+title: RDP Tunneling / Remote Desktop Session Creation
+id: 0e1f2a3b-4c5d-6e7f-8a9b-0c1d2e3f4a5b
+status: production
+description: Detects interactive Remote Desktop logon from remote worktations
+author: Senior Detection Engineer
+references:
+    - https://attack.mitre.org/techniques/T1021/001/
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonType: 10
+    condition: selection
+falsepositives:
+    - Authorized remote employees logging in via VPN/RDP
+level: medium
+tags:
+    - attack.lateral_movement
+    - attack.t1021.001
