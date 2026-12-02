@@ -88,8 +88,8 @@ class AnomalyPredictor:
             "model_ensemble": ["IsolationForest", "OneClassSVM", "Autoencoder"]
         }
 
-        # Forward anomaly to Splunk HEC if score threshold exceeded
-        if is_anomaly:
+        # Forward anomaly to Splunk HEC only when running in a live SIEM/Docker environment
+        if is_anomaly and not os.getenv("VERCEL"):
             self.forward_to_splunk_hec(result)
 
         return result

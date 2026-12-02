@@ -1,6 +1,7 @@
 import os
 from typing import Dict, Any, List
 from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
@@ -14,6 +15,14 @@ app = FastAPI(
     title="AI-SOC Machine Learning Engine & Control Portal API",
     description="REST API for Anomaly Detection, Feature Extraction, Retraining, and Web SOC Portal",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 predictor = AnomalyPredictor()
