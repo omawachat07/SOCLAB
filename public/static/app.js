@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
         popoverContent.innerHTML = `
             <div class="popover-head">
                 <span class="popover-title">${escapeHtml(tech)}</span>
-                <span class="pill pill-emerald">${escapeHtml(tactic)}</span>
+                <span class="pill pill-accent">${escapeHtml(tactic)}</span>
             </div>
             <div style="font-size:0.76rem;color:var(--ink-muted);">Splunk Correlation Query</div>
             <div class="popover-spl">${escapeHtml(spl)}</div>
@@ -386,10 +386,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 scoreVal.style.color = '#ef4444';
             } else {
                 verdict.innerText = 'NORMAL BASELINE ACTIVITY';
-                verdict.style.color = '#00d992';
-                circle.style.borderColor = '#00d992';
-                circle.style.boxShadow = '0 0 28px -8px rgba(0, 217, 146, 0.45)';
-                scoreVal.style.color = '#00d992';
+                verdict.style.color = '#38bdf8';
+                circle.style.borderColor = '#38bdf8';
+                circle.style.boxShadow = '0 0 28px -8px rgba(56, 189, 248, 0.45)';
+                scoreVal.style.color = '#38bdf8';
             }
         }
 
