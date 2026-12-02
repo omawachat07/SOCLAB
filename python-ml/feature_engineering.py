@@ -43,8 +43,8 @@ class FeatureExtractor:
         cmdline = str(raw_event.get("command_line", raw_event.get("process_commandline", "")))
         cmd_length = float(len(cmdline))
         
-        # Check for encoded powershell regex pattern
-        is_encoded_ps = 1.0 if re.search(r"(?i)-e(ncodedcommand)?\s+[A-Za-z0-9+/=]{20,}", cmdline) else 0.0
+        # Check for encoded powershell regex pattern (-e, -en, -enc, -encodedcommand)
+        is_encoded_ps = 1.0 if re.search(r"(?i)-e(n(c(odedcommand)?)?)?\s+[A-Za-z0-9+/=]{16,}", cmdline) else 0.0
 
         proc_name = str(raw_event.get("process_name", "")).lower()
         parent_proc_name = str(raw_event.get("parent_process_name", "")).lower()

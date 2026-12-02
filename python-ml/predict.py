@@ -65,11 +65,21 @@ class AnomalyPredictor:
             cmd_len_score = min(features_dict.get("command_length", 0) / 250.0, 1.0)
             auth_fail_score = features_dict.get("failed_login_ratio", 0.0)
             encoded_ps = features_dict.get("encoded_powershell", 0.0)
-            dest_entropy_score = min(features_dict.get("destination_entropy", 0.0) / 4.0, 1.0)
             rare_proc = features_dict.get("rare_process_execution", 0.0)
             user_dev = min(features_dict.get("user_baseline_deviation", 0.0), 1.0)
+            port = features_dict.get("ports", 80.0)
+            non_std_port = 1.0 if int(port) not in self.extractor.known_ports else 0.0
+            bytes_score = min(features_dict.get("network_bytes", 0.0) / 50000.0, 1.0)
 
-            raw_risk = (encoded_ps * 0.40) + (auth_fail_score * 0.25) + (rare_proc * 0.15) + (cmd_len_score * 0.10) + (user_dev * 0.10)
+            raw_risk = (
+                (encoded_ps * 0.45)
+                + (non_std_port * 0.20)
+                + (auth_fail_score * 0.25)
+                + (bytes_score * 0.15)
+                + (rare_proc * 0.15)
+                + (cmd_len_score * 0.08)
+                + (user_dev * 0.08)
+            )
             ensemble_score = float(round(min(max(raw_risk, 0.05), 0.98), 3))
 
             iso_anomaly_score = float(round(min(ensemble_score * 1.02, 0.99), 3))
