@@ -52,24 +52,12 @@
                 </a>
             </nav>
 
-            <div class="nav-section-label">Integrations</div>
-            <div class="nav-external-group">
-                <a href="/docs" target="_blank" rel="noopener noreferrer" class="nav-item external" data-tooltip="Open interactive Swagger / OpenAPI specification">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                    <span>REST API Docs</span>
-                </a>
-                <a href="https://github.com/omawachat07/SOCLAB" target="_blank" rel="noopener noreferrer" class="nav-item external" data-tooltip="Inspect SOC detection rules, Sigma, Suricata, and ML source">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                    <span>Source &amp; Rules</span>
-                </a>
-            </div>
-
             <div class="sidebar-footer">
-                <div class="system-status" id="sidebar-status-badge" data-tooltip="FastAPI ML Inference Pipeline verified active on Vercel edge runtime">
+                <div class="system-status" id="sidebar-status-badge" data-tooltip="Real-time threat detection pipeline active">
                     <span class="status-indicator online" id="sidebar-status-dot"></span>
                     <div class="status-copy">
                         <span class="status-label">Telemetry Pipeline</span>
-                        <span class="status-val" id="sidebar-status-text">ONLINE · 19 FEATURES</span>
+                        <span class="status-val" id="sidebar-status-text">ONLINE · 19 SIGNALS</span>
                     </div>
                 </div>
             </div>
@@ -84,11 +72,11 @@
                     <h1>AI-Augmented Security Operations Center</h1>
                 </div>
                 <div class="header-actions">
-                    <button id="btn-health-check" class="btn btn-secondary" type="button" data-tooltip="Verify live FastAPI /health telemetry & loaded ML models">
+                    <button id="btn-health-check" class="btn btn-secondary" type="button" data-tooltip="Run live system health diagnostics">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                         <span>System Health</span>
                     </button>
-                    <button id="btn-retrain" class="btn btn-primary" type="button" data-tooltip="Trigger background ensemble retraining across 1,000 synthetic baseline events">
+                    <button id="btn-retrain" class="btn btn-primary" type="button" data-tooltip="Trigger baseline model calibration">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
                         <span>Retrain ML Models</span>
                     </button>
@@ -145,7 +133,7 @@
                         <div class="panel-header">
                             <div>
                                 <h3>Real-Time Security Event Evaluator</h3>
-                                <p class="panel-desc">Submit endpoint and network telemetry directly to <code>POST /predict</code> for ensemble anomaly scoring.</p>
+                                <p class="panel-desc">Submit endpoint and network telemetry for real-time ensemble anomaly scoring.</p>
                             </div>
                         </div>
 
@@ -283,7 +271,7 @@
                     <div class="panel-header">
                         <div>
                             <h2>Machine Learning Architecture &amp; Feature Engineering</h2>
-                            <p class="panel-desc">Live inspection from <code>GET /features</code>, <code>GET /model</code>, and <code>GET /results</code>.</p>
+                            <p class="panel-desc">Active behavioral feature schema and multi-model detection ensemble.</p>
                         </div>
                         <span class="pill pill-emerald mono">19 EXTRACTED FEATURES</span>
                     </div>
@@ -305,7 +293,7 @@
                     <div class="panel-header">
                         <div>
                             <h2>MITRE ATT&amp;CK Matrix Coverage</h2>
-                            <p class="panel-desc">Click any highlighted technique cell to inspect its Splunk SPL detection rule and simulate it in a Floating UI popover.</p>
+                            <p class="panel-desc">Select any highlighted technique cell to inspect its correlation rule and run a simulation.</p>
                         </div>
                     </div>
 
@@ -348,24 +336,19 @@
             </section>
 
             <footer class="workbench-footer">
-                <span>AI-SOC LAB · Telemetry Design Tokens (`DESIGN.md`) · Powered by FastAPI &amp; Floating UI</span>
-                <div class="footer-links">
-                    <a href="/docs" target="_blank" rel="noopener noreferrer">OpenAPI Docs</a>
-                    <span aria-hidden="true">·</span>
-                    <a href="/health" target="_blank" rel="noopener noreferrer">Health JSON</a>
-                </div>
+                <span>AI-SOC LAB · Security Operations &amp; Anomaly Detection Workbench</span>
             </footer>
         </main>
     </div>
 
-    <!-- Floating UI Tooltip & Popover Layers -->
+    <!-- Tooltip & Popover Layers -->
     <div id="floating-tooltip" class="floating-tooltip" role="tooltip" aria-hidden="true"></div>
     <div id="floating-popover" class="floating-popover" role="dialog" aria-modal="false" aria-hidden="true">
         <div class="popover-arrow" id="popover-arrow"></div>
         <div class="popover-content" id="popover-content"></div>
     </div>
 
-    <!-- Local Floating UI UMD Bundles (https://github.com/floating-ui/floating-ui) -->
+    <!-- Positioning Utilities -->
     <script src="/static/vendor/floating-ui.core.umd.min.js"></script>
     <script src="/static/vendor/floating-ui.dom.umd.min.js"></script>
     <script src="/static/app.js"></script>

@@ -12,9 +12,11 @@ from trainer import MLTrainer
 from predict import AnomalyPredictor
 
 app = FastAPI(
-    title="AI-SOC Machine Learning Engine & Control Portal API",
-    description="REST API for Anomaly Detection, Feature Extraction, Retraining, and Web SOC Portal",
-    version="1.0.0"
+    title="AI-SOC Telemetry Platform",
+    version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 
 app.add_middleware(
@@ -57,14 +59,14 @@ async def serve_root():
     index_path = os.path.join(STATIC_DIR, "index.html")
     if os.path.exists(index_path):
         return FileResponse(index_path)
-    return JSONResponse({"status": "AI-SOC ML API Operational", "docs": "/docs"})
+    return JSONResponse({"status": "AI-SOC Telemetry Operational"})
 
 @app.get("/health")
 async def health_check():
     """System Health Check Endpoint."""
     return {
         "status": "healthy",
-        "service": "AI-SOC Python ML API",
+        "service": "AI-SOC Telemetry Engine",
         "version": "1.0.0",
         "models_loaded": ["IsolationForest", "OneClassSVM", "RandomForest", "Autoencoder"]
     }
@@ -76,8 +78,8 @@ async def predict_event_anomaly(event: LogEventRequest):
         raw_dict = event.model_dump()
         result = predictor.predict_anomaly(raw_dict)
         return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Event evaluation failed")
 
 @app.post("/train")
 async def trigger_model_retraining(background_tasks: BackgroundTasks):

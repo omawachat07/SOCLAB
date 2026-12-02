@@ -7,8 +7,8 @@ import numpy as np
 from feature_engineering import FeatureExtractor
 
 MODEL_DIR = os.getenv("ML_MODEL_DIR", "/tmp/models" if os.getenv("VERCEL") else os.path.join(os.path.dirname(__file__), "models"))
-SPLUNK_HEC_URL = os.getenv("SPLUNK_HEC_URL", "http://splunk:8088/services/collector/event")
-SPLUNK_HEC_TOKEN = os.getenv("SPLUNK_HEC_TOKEN", "12345678-1234-1234-1234-1234567890ab")
+SPLUNK_HEC_URL = os.getenv("SPLUNK_HEC_URL", "")
+SPLUNK_HEC_TOKEN = os.getenv("SPLUNK_HEC_TOKEN", "")
 
 class AnomalyPredictor:
     """
@@ -106,6 +106,8 @@ class AnomalyPredictor:
 
     def forward_to_splunk_hec(self, alert_data: Dict[str, Any]):
         """Forward ML anomaly event payload to Splunk HTTP Event Collector (HEC)."""
+        if not SPLUNK_HEC_URL or not SPLUNK_HEC_TOKEN:
+            return
         headers = {
             "Authorization": f"Splunk {SPLUNK_HEC_TOKEN}",
             "Content-Type": "application/json"

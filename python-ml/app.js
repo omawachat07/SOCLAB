@@ -423,7 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const featData = await featRes.json();
                 const list = featData.extracted_features || [];
                 tagsContainer.innerHTML = list.map(f =>
-                    `<span class="feature-tag" data-tooltip="Behavioral feature extracted by FeatureExtractor pipeline">${escapeHtml(f)}</span>`
+                    `<span class="feature-tag" data-tooltip="Active behavioral telemetry signal">${escapeHtml(f)}</span>`
                 ).join('');
             }
             if (modelRes.ok) {
@@ -453,7 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const res = await fetch('/health');
                 const data = await res.json();
-                showToast(`System ${String(data.status).toUpperCase()} · ${data.service} · Models: ${(data.models_loaded || []).join(', ')}`);
+                showToast(`System ${String(data.status).toUpperCase()} · ${(data.models_loaded || []).length} Detection Models Active`);
             } catch (err) {
                 showToast(`Health check failed: ${err.message}`, true);
             } finally {
@@ -479,7 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ------------------------------------------------------------------
-    // 6. Atomic Red Team Launchpad (Live POST /predict Execution)
+    // 6. Atomic Red Team Launchpad (Live Telemetry Evaluation)
     // ------------------------------------------------------------------
     const attackBtns = document.querySelectorAll('.btn-trigger-attack');
     const attackConsole = document.getElementById('attack-console');
@@ -491,7 +491,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!attackConsole || !config) return;
 
             btn.disabled = true;
-            attackConsole.innerText = `[+] Dispatching Atomic Red Team payload: ${config.label}\n[+] Target endpoint: ${config.payload.ip}:${config.payload.port}\n[+] Querying FastAPI ML Anomaly Engine (/predict)...`;
+            attackConsole.innerText = `[+] Dispatching Atomic Red Team payload: ${config.label}\n[+] Target endpoint: ${config.payload.ip}:${config.payload.port}\n[+] Evaluating telemetry against ML anomaly ensemble...`;
 
             try {
                 const res = await fetch('/predict', {

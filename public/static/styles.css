@@ -1,8 +1,5 @@
 /* ==========================================================================
-   AI-SOC LAB Telemetry UI — Synthesized from:
-   - VoltAgent/awesome-design-md (voltagent + linear.app)
-   - nexu-io/open-design (redesign-skill)
-   - floating-ui/floating-ui
+   AI-SOC LAB Telemetry UI Stylesheet
    ========================================================================== */
 
 :root {
@@ -946,7 +943,7 @@ code {
     color: var(--primary);
 }
 
-/* Floating UI Tooltip & Popover */
+/* Tooltip & Popover Layers */
 .floating-tooltip {
     position: fixed;
     top: 0;
